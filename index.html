@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjI1NjA1MTUyODE1OTM2ODY1MSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2NhN2IzMTc2NDUxMTZmYTFfaW5kZXguaHRtbC0xODIifSwiZXhwIjoxNzk3MTQ2ODMyLCJpYXQiOjE3OTcxNDMyMzIsImFsZyI6IlJTMjU2In0.oln3OrjhEYO4Jd5UwtqFSK7DFIgtNa3JDLXqj_oIyQ81gl7iQbQlqbisSCbcBrUwcn10qo2xm1-ZiWZ6WLHF7tTST-Fx-FX9PDQndAiz1bx7e9QRhKLbo61Sg4k68-tpJbnz_qb7SoGJ9lBcOqr6VDWwkEq7yDyF4nDswLzHzHXLTRyPMJUMwDF2C2QSI1qlps2n0Ua5N9k4clHiorXRp-7jXTySsp6u-zViV9blMadFwhbZ7NXQ1U7nHu0OI5ayPyjm6ewDjq1QLLTfo_xTxzu60jnDlmhhwmNEkggmn9deELY3nOedbtkvFw2Fdki0ot_WS0pTA4OBQamG_vz8Hw","c_ca7b317645116fa1_index.html-182")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Context-Free Language (CFL) — Teori Bahasa Formal &amp; Automata</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi Stack & Parse Tree */
+        @keyframes stackPush {
+            0% { opacity: 0; transform: translateY(-24px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-push {
+            animation: stackPush 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(6, 182, 212, 0); }
+        }
+        .state-active {
+            animation: pulseGlow 2s infinite;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-10{z-index:10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mb-1{margin-bottom:0.25rem}.ml-2{margin-left:0.5rem}.mt-16{margin-top:4rem}.mt-2{margin-top:0.5rem}.mt-2\.5{margin-top:0.625rem}.mt-3{margin-top:0.75rem}.mr-3{margin-right:0.75rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-10{height:2.5rem}.h-2{height:0.5rem}.h-28{height:7rem}.h-3{height:0.75rem}.h-full{height:100%}.h-11{height:2.75rem}.h-6{height:1.5rem}.max-h-64{max-height:16rem}.min-h-\[175px\]{min-height:175px}.min-h-\[230px\]{min-height:230px}.min-h-\[320px\]{min-height:320px}.min-h-\[340px\]{min-height:340px}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-3{width:0.75rem}.w-44{width:11rem}.w-full{width:100%}.w-11{width:2.75rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-xl{max-width:36rem}.shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-110{--tw-scale-x:1.1;--tw-scale-y:1.1;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}@keyframes bounce{0%, 100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(0.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,0.2,1)}}.animate-bounce{animation:bounce 1s infinite}.cursor-pointer{cursor:pointer}.scroll-mt-24{scroll-margin-top:6rem}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-col-reverse{flex-direction:column-reverse}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-6{gap:1.5rem}.gap-2\.5{gap:0.625rem}.gap-4{gap:1rem}.space-y-10 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2.5rem * var(--tw-space-y-reverse))}.space-y-20 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-b-2xl{border-bottom-right-radius:1rem;border-bottom-left-radius:1rem}.border{border-width:1px}.border-2{border-width:2px}.border-x-4{border-left-width:4px;border-right-width:4px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-b-4{border-bottom-width:4px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-800\/50{border-color:rgb(146 64 14 / 0.5)}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-cyan-500\/60{border-color:rgb(6 182 212 / 0.6)}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-purple-800\/50{border-color:rgb(107 33 168 / 0.5)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-800\/80{border-color:rgb(30 41 59 / 0.8)}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-cyan-500{--tw-border-opacity:1;border-color:rgb(6 182 212 / var(--tw-border-opacity, 1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-purple-500{--tw-border-opacity:1;border-color:rgb(168 85 247 / var(--tw-border-opacity, 1))}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-amber-500\/50{border-color:rgb(245 158 11 / 0.5)}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-cyan-500\/50{border-color:rgb(6 182 212 / 0.5)}.bg-amber-950\/60{background-color:rgb(69 26 3 / 0.6)}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/10{background-color:rgb(6 182 212 / 0.1)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-600\/20{background-color:rgb(79 70 229 / 0.2)}.bg-purple-950\/60{background-color:rgb(59 7 100 / 0.6)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178 / var(--tw-bg-opacity, 1))}.bg-cyan-950\/30{background-color:rgb(8 51 68 / 0.3)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-indigo-500{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-950\/30{background-color:rgb(30 27 75 / 0.3)}.bg-rose-500\/10{background-color:rgb(244 63 94 / 0.1)}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-indigo-600\/30{background-color:rgb(79 70 229 / 0.3)}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-\[radial-gradient\(ellipse_at_top_right\2c _var\(--tw-gradient-stops\)\)\]{background-image:radial-gradient(ellipse at top right, var(--tw-gradient-stops))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-indigo-400{--tw-gradient-from:#818cf8 var(--tw-gradient-from-position);--tw-gradient-to:rgb(129 140 248 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-900\/25{--tw-gradient-from:rgb(49 46 129 / 0.25) var(--tw-gradient-from-position);--tw-gradient-to:rgb(49 46 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-950{--tw-gradient-from:#1e1b4b var(--tw-gradient-from-position);--tw-gradient-to:rgb(30 27 75 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-cyan-400{--tw-gradient-to:rgb(34 211 238 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #22d3ee var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-500{--tw-gradient-to:rgb(168 85 247 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #a855f7 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-slate-950\/0{--tw-gradient-to:rgb(2 6 23 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), rgb(2 6 23 / 0) var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-cyan-500{--tw-gradient-to:#06b6d4 var(--tw-gradient-to-position)}.to-cyan-900\/20{--tw-gradient-to:rgb(22 78 99 / 0.2) var(--tw-gradient-to-position)}.to-cyan-950\/80{--tw-gradient-to:rgb(8 51 68 / 0.8) var(--tw-gradient-to-position)}.to-emerald-400{--tw-gradient-to:#34d399 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#020617 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pb-1{padding-bottom:0.25rem}.pl-4{padding-left:1rem}.pb-6{padding-bottom:1.5rem}.pr-1{padding-right:0.25rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[11px\]{font-size:11px}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.lowercase{text-transform:lowercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-widest{letter-spacing:0.1em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-cyan-100\/90{color:rgb(207 250 254 / 0.9)}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-70{opacity:0.7}.opacity-60{opacity:0.6}.opacity-50{opacity:0.5}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-cyan-950\/40{--tw-shadow-color:rgb(8 51 68 / 0.4);--tw-shadow:var(--tw-shadow-colored)}.shadow-emerald-600\/20{--tw-shadow-color:rgb(5 150 105 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-500\/20{--tw-shadow-color:rgb(99 102 241 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/25{--tw-shadow-color:rgb(79 70 229 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-600\/20{--tw-shadow-color:rgb(8 145 178 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-indigo-600\/30{--tw-shadow-color:rgb(79 70 229 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-cyan-500\/25{--tw-shadow-color:rgb(6 182 212 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-cyan-500\/30 *::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-200 *::selection{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.selection\:bg-cyan-500\/30::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-200::selection{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-indigo-500\/60:hover{border-color:rgb(99 102 241 / 0.6)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-cyan-500:hover{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-900\/50:hover{background-color:rgb(6 78 59 / 0.5)}.hover\:bg-rose-900\/50:hover{background-color:rgb(136 19 55 / 0.5)}.hover\:bg-slate-800\/60:hover{background-color:rgb(30 41 59 / 0.6)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-cyan-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(6 182 212 / var(--tw-ring-opacity, 1))}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129 / var(--tw-ring-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:h-12{height:3rem}.sm\:w-12{width:3rem}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-nowrap{flex-wrap:nowrap}.sm\:items-center{align-items:center}.sm\:gap-2{gap:0.5rem}.sm\:self-auto{align-self:auto}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-16{padding-top:4rem;padding-bottom:4rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-6{grid-column:span 6 / span 6}.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-end{align-items:flex-end}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}.lg\:border-b-0{border-bottom-width:0px}.lg\:border-r{border-right-width:1px}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:pb-0{padding-bottom:0px}}</style></head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- ======================================================================= -->
+    <!-- HEADER & NAVIGASI MODERN                                                -->
+    <!-- ======================================================================= -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3.5 gap-3">
+                <!-- Logo & Judul -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                            <i class="fa-solid fa-diagram-project text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">
+                                Context-Free Language <span class="text-cyan-400">(CFL)</span>
+                            </h1>
+                            <p class="text-xs text-slate-400 font-medium">Teori Bahasa Formal &amp; Automata</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigasi Antar Bagian -->
+                <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0 text-xs sm:text-sm font-medium">
+                    <a href="#konsep-dasar" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-book-open text-indigo-400"></i> Konsep Dasar
+                    </a>
+                    <a href="#simulator-cfg" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-code-branch text-cyan-400"></i> Simulator CFG &amp; Derivation
+                    </a>
+                    <a href="#simulator-pda" class="px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group text-emerald-400"></i> Simulator PDA
+                    </a>
+                    <a href="#kuis-interaktif" class="px-3 py-2 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600 hover:text-white transition whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-question"></i> Kuis Interaktif
+                    </a>
+                    <button id="download-index-btn" onclick="downloadStandaloneIndex()" title="Unduh file index.html untuk GitHub" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download <span class="font-mono">index.html</span></span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-900 to-slate-950 py-12 sm:py-16">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-900/25 via-slate-950/0 to-cyan-900/20 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold mb-4">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                    Modul Pembelajaran Interaktif • Hierarki Chomsky Level 2
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+                    Memahami Struktur Bahasa <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400">Bebas Konteks</span> Secara Visual
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6">
+                    Pelajari bagaimana kompiler memvalidasi sintaks kode pemrograman, mengeksplorasi pohon penurunan (<em>Parse Tree</em>) secara dinamis, dan mengamati cara kerja memori <em>Stack</em> pada mesin <strong>Pushdown Automata (PDA)</strong>.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#simulator-cfg" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> Mulai Simulasi CFG
+                    </a>
+                    <a href="#simulator-pda" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-microchip text-emerald-400"></i> Uji Mesin PDA
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 1: KONSEP DASAR & HIERARKI CHOMSKY                           -->
+        <!-- =================================================================== -->
+        <section id="konsep-dasar" class="scroll-mt-24 space-y-10">
+            <div class="border-l-4 border-indigo-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-indigo-400 font-bold">Bagian 01</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Konsep Dasar &amp; Hierarki Chomsky</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Fondasi matematis Context-Free Language, definisi formal 4-Tuple CFG, ambiguitas, dan batasannya.</p>
+            </div>
+
+            <!-- 1A. Posisi CFL dalam Hierarki Chomsky -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-sitemap text-indigo-400"></i> Posisi CFL pada Hierarki Chomsky
+                        </h3>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                            Dalam klasifikasi bahasa formal oleh Noam Chomsky, <strong>Context-Free Language (CFL)</strong> menempati <strong>Level 2</strong>. Kelas ini berada tepat di antara <em>Regular Language</em> (Level 3) dan <em>Context-Sensitive Language</em> (Level 1):
+                        </p>
+                        
+                        <div class="space-y-3">
+                            <!-- Level 0 -->
+                            <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 opacity-70 flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="font-bold text-slate-300">Level 0: Recursively Enumerable</span>
+                                    <p class="text-slate-500 mt-0.5">Bahasa tanpa batasan aturan produksi</p>
+                                </div>
+                                <span class="font-mono bg-slate-800 text-slate-400 px-2.5 py-1 rounded">Turing Machine</span>
+                            </div>
+                            <!-- Level 1 -->
+                            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="font-bold text-purple-300">Level 1: Context-Sensitive (CSL)</span>
+                                    <p class="text-slate-400 mt-0.5">Bergantung pada konteks kiri &amp; kanan (contoh: <code class="text-purple-300">aⁿbⁿcⁿ</code>)</p>
+                                </div>
+                                <span class="font-mono bg-purple-950/60 text-purple-300 border border-purple-800/50 px-2.5 py-1 rounded">Linear Bounded</span>
+                            </div>
+                            <!-- Level 2 (HIGHLIGHT) -->
+                            <div class="p-4 rounded-xl bg-gradient-to-r from-indigo-950 to-cyan-950/80 border-2 border-cyan-500/60 shadow-lg shadow-cyan-950/40 flex items-center justify-between">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-extrabold text-white text-sm">Level 2: Context-Free Language (CFL)</span>
+                                        <span class="text-[10px] uppercase font-bold bg-cyan-500 text-slate-950 px-2 py-0.5 rounded-full">Fokus Materi</span>
+                                    </div>
+                                    <p class="text-xs text-cyan-100/90 mt-1">Mengenali pola bersarang &amp; simetris (contoh: <code class="text-emerald-300 font-bold">aⁿbⁿ</code>, ekspresi matematika)</p>
+                                </div>
+                                <span class="font-mono text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 px-3 py-1.5 rounded-lg font-semibold text-right">
+                                    Pushdown Automata (PDA)
+                                </span>
+                            </div>
+                            <!-- Level 3 -->
+                            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="font-bold text-amber-300">Level 3: Regular Language</span>
+                                    <p class="text-slate-400 mt-0.5">Pola linear tanpa memori (tidak bisa menghitung <code class="text-amber-300">aⁿbⁿ</code>)</p>
+                                </div>
+                                <span class="font-mono bg-amber-950/60 text-amber-300 border border-amber-800/50 px-2.5 py-1 rounded">Finite Automata (DFA/NFA)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1B. Visualisasi Interaktif 4-Tuple CFG -->
+                <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-cubes text-cyan-400"></i> Definisi 4-Tuple CFG
+                            </h3>
+                            <span class="text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded-md">
+                                <i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i> Klik komponen tuple di bawah
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-300 mb-5">
+                            Sebuah <strong>Context-Free Grammar (CFG)</strong> secara formal dinyatakan sebagai 4-tuple:
+                        </p>
+
+                        <!-- Interactive Tuple Formula Box -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 text-center mb-5 shadow-inner">
+                            <div class="font-mono text-2xl sm:text-3xl font-extrabold tracking-wide flex items-center justify-center flex-wrap gap-2">
+                                <span class="text-slate-400">G = (</span>
+                                <button onclick="selectTuple('V')" id="tuple-btn-V" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-600/30 transition transform scale-105 focus:outline-none">V</button>
+                                <span class="text-slate-500">,</span>
+                                <button onclick="selectTuple('Sigma')" id="tuple-btn-Sigma" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-emerald-400 hover:bg-slate-700 transition transform hover:scale-105 focus:outline-none">Σ</button>
+                                <span class="text-slate-500">,</span>
+                                <button onclick="selectTuple('R')" id="tuple-btn-R" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-amber-400 hover:bg-slate-700 transition transform hover:scale-105 focus:outline-none">R</button>
+                                <span class="text-slate-500">,</span>
+                                <button onclick="selectTuple('S')" id="tuple-btn-S" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-purple-400 hover:bg-slate-700 transition transform hover:scale-105 focus:outline-none">S</button>
+                                <span class="text-slate-400">)</span>
+                            </div>
+                        </div>
+
+                        <!-- Detail Panel untuk Tuple yang Dipilih -->
+                        <div id="tuple-detail-card" class="bg-slate-950/90 border border-indigo-500/40 rounded-xl p-5 transition-all">
+                            <div class="flex items-center gap-2.5 mb-2">
+                                <span id="tuple-badge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-600 text-white">V — Variabel</span>
+                                <h4 id="tuple-title" class="font-bold text-white text-base">Himpunan Simbol Non-Terminal</h4>
+                            </div>
+                            <p id="tuple-desc" class="text-sm text-slate-300 leading-relaxed mb-3">Himpunan berhingga dari simbol-simbol variabel (non-terminal) yang berperan sebagai perantara dan masih dapat diturunkan menjadi simbol lain. Umumnya ditulis dengan huruf kapital.</p>
+                            <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-xs font-mono">
+                                <span class="text-slate-400 block mb-1">Contoh Konkret (Grammar Ekspresi Aritmatika):</span>
+                                <span id="tuple-example" class="text-cyan-300 font-semibold">V = { E, T, F }</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1C. Ambiguitas CFG & Batasan CFL (Pumping Lemma) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Ambiguitas CFG -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-code-fork text-amber-400"></i> Ambiguitas pada CFG
+                        </h3>
+                        <span class="font-mono text-xs bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-md">
+                            E → E + E | E * E | id
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                        Sebuah CFG dikatakan <strong>ambigu</strong> apabila terdapat minimal satu string yang memiliki <strong>dua atau lebih Parse Tree (pohon penurunan)</strong> yang berbeda. Dalam perancangan bahasa pemrograman, ambiguitas harus dihindari karena menyebabkan makna eksekusi ganda (misalnya prioritas operator <code class="text-amber-300">+</code> vs <code class="text-amber-300">*</code>).
+                    </p>
+
+                    <!-- Visualisasi 2 Parse Tree Berbeda untuk string: id + id * id -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="text-center text-xs text-slate-400 mb-3">
+                            String Uji: <code class="text-white font-bold bg-slate-800 px-2 py-0.5 rounded">id + id * id</code> menghasilkan 2 struktur berbeda:
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <!-- Tree 1 -->
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                                <span class="text-[11px] font-semibold text-emerald-400 block mb-1">Pohon 1: (id + (id * id))</span>
+                                <svg viewBox="0 0 160 125" class="w-full h-28 mx-auto">
+                                    <g stroke="#475569" stroke-width="1.5">
+                                        <line x1="80" y1="18" x2="35" y2="50"></line>
+                                        <line x1="80" y1="18" x2="80" y2="50"></line>
+                                        <line x1="80" y1="18" x2="125" y2="50"></line>
+                                        <line x1="35" y1="50" x2="35" y2="85"></line>
+                                        <line x1="125" y1="50" x2="95" y2="85"></line>
+                                        <line x1="125" y1="50" x2="125" y2="85"></line>
+                                        <line x1="125" y1="50" x2="150" y2="85"></line>
+                                        <line x1="95" y1="85" x2="95" y2="112"></line>
+                                        <line x1="150" y1="85" x2="150" y2="112"></line>
+                                    </g>
+                                    <!-- Nodes -->
+                                    <circle cx="80" cy="18" r="10" fill="#4f46e5"></circle><text x="80" y="22" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">E</text>
+                                    <circle cx="35" cy="50" r="10" fill="#4f46e5"></circle><text x="35" y="54" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">E</text>
+                                    <circle cx="80" cy="50" r="10" fill="#059669"></circle><text x="80" y="54" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">+</text>
+                                    <circle cx="125" cy="50" r="10" fill="#4f46e5"></circle><text x="125" y="54" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">E</text>
+                                    <text x="35" y="98" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">id</text>
+                                    <circle cx="95" cy="85" r="9" fill="#4f46e5"></circle><text x="95" y="88" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">E</text>
+                                    <circle cx="125" cy="85" r="9" fill="#059669"></circle><text x="125" y="89" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">*</text>
+                                    <circle cx="150" cy="85" r="9" fill="#4f46e5"></circle><text x="150" y="88" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">E</text>
+                                    <text x="95" y="121" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">id</text>
+                                    <text x="150" y="121" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">id</text>
+                                </svg>
+                            </div>
+                            <!-- Tree 2 -->
+                            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+                                <span class="text-[11px] font-semibold text-amber-400 block mb-1">Pohon 2: ((id + id) * id)</span>
+                                <svg viewBox="0 0 160 125" class="w-full h-28 mx-auto">
+                                    <g stroke="#475569" stroke-width="1.5">
+                                        <line x1="80" y1="18" x2="35" y2="50"></line>
+                                        <line x1="80" y1="18" x2="80" y2="50"></line>
+                                        <line x1="80" y1="18" x2="125" y2="50"></line>
+                                        <line x1="125" y1="50" x2="125" y2="85"></line>
+                                        <line x1="35" y1="50" x2="12" y2="85"></line>
+                                        <line x1="35" y1="50" x2="35" y2="85"></line>
+                                        <line x1="35" y1="50" x2="62" y2="85"></line>
+                                        <line x1="12" y1="85" x2="12" y2="112"></line>
+                                        <line x1="62" y1="85" x2="62" y2="112"></line>
+                                    </g>
+                                    <!-- Nodes -->
+                                    <circle cx="80" cy="18" r="10" fill="#4f46e5"></circle><text x="80" y="22" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">E</text>
+                                    <circle cx="35" cy="50" r="10" fill="#4f46e5"></circle><text x="35" y="54" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">E</text>
+                                    <circle cx="80" cy="50" r="10" fill="#d97706"></circle><text x="80" y="54" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">*</text>
+                                    <circle cx="125" cy="50" r="10" fill="#4f46e5"></circle><text x="125" y="54" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">E</text>
+                                    <text x="125" y="98" text-anchor="middle" fill="#38bdf8" font-size="10" font-family="monospace">id</text>
+                                    <circle cx="12" cy="85" r="9" fill="#4f46e5"></circle><text x="12" y="88" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">E</text>
+                                    <circle cx="35" cy="85" r="9" fill="#d97706"></circle><text x="35" y="89" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">+</text>
+                                    <circle cx="62" cy="85" r="9" fill="#4f46e5"></circle><text x="62" y="88" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">E</text>
+                                    <text x="12" y="121" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">id</text>
+                                    <text x="62" y="121" text-anchor="middle" fill="#38bdf8" font-size="9" font-family="monospace">id</text>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Batasan CFL & Pumping Lemma -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-ban text-rose-400"></i> Batasan CFL &amp; Pumping Lemma
+                            </h3>
+                            <span class="font-mono text-xs bg-rose-500/10 text-rose-300 border border-rose-500/30 px-2.5 py-1 rounded-md">
+                                Non-CFL: L = { aⁿbⁿcⁿ }
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                            Meskipun CFL jauh lebih kuat dari <em>Regular Language</em>, CFL tetap memiliki keterbatasan karena mesin pengenalnya (PDA) hanya memiliki <strong>satu buah Stack</strong>.
+                        </p>
+                        
+                        <div class="space-y-3 text-sm">
+                            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                                <h4 class="font-bold text-rose-300 mb-1 flex items-center gap-2">
+                                    <i class="fa-solid fa-triangle-exclamation"></i> Mengapa L = { aⁿbⁿcⁿ | n ≥ 1 } Bukan CFL?
+                                </h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Saat membaca huruf <code class="text-cyan-300">a</code>, PDA menyimpannya ke dalam <em>Stack</em>. Saat membaca huruf <code class="text-emerald-300">b</code>, seluruh isi <em>Stack</em> di-POP untuk mencocokkan jumlah <code class="text-cyan-300">a</code> dan <code class="text-emerald-300">b</code>. Akibatnya, saat membaca huruf <code class="text-rose-300">c</code>, memori stack sudah kosong sehingga PDA tidak lagi mengetahui berapa nilai <code class="font-mono">n</code>!
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-indigo-950/30 border border-indigo-500/30">
+                                <h4 class="font-bold text-indigo-300 mb-1 flex items-center gap-2">
+                                    <i class="fa-solid fa-flask"></i> Pumping Lemma untuk CFL
+                                </h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Teorema matematis untuk membuktikan suatu bahasa <strong>bukan CFL</strong>. Jika <code class="font-mono">L</code> adalah CFL, setiap string cukup panjang <code class="font-mono">s ∈ L</code> dapat dipecah menjadi 5 bagian <code class="font-mono text-cyan-300">s = u v w x y</code> dengan <code class="font-mono">|vx| ≥ 1</code> sehingga <code class="font-mono text-emerald-300">u vⁱ w xⁱ y ∈ L</code> untuk setiap <code class="font-mono">i ≥ 0</code>. Pada bahasa <code class="font-mono">aⁿbⁿcⁿ</code>, memompa dua bagian sekaligus (<code class="font-mono">v</code> dan <code class="font-mono">x</code>) selalu merusak keseimbangan ketiga huruf tersebut.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 2: SIMULATOR INTERAKTIF CFG & DERIVATION + PARSE TREE SVG    -->
+        <!-- =================================================================== -->
+        <section id="simulator-cfg" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-cyan-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-cyan-400 font-bold">Bagian 02</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Simulator Interaktif CFG &amp; Derivation (Penurunan)</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Pilih preset tata bahasa dan amati proses penurunan bertahap beserta pembentukan diagram Parse Tree secara langsung.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                <!-- Toolbar Preset Grammar -->
+                <div class="bg-slate-950/90 border-b border-slate-800 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label for="cfg-preset-select" class="text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                            Pilih Preset Grammar:
+                        </label>
+                        <select id="cfg-preset-select" onchange="changeCfgPreset()" class="bg-slate-900 text-white border border-slate-700 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="anbn">a) Bahasa Simetris: L = { aⁿbⁿ | n ≥ 1 } (S → aSb | ab)</option>
+                            <option value="palindrome">b) Palindrom Biner: S → 0S0 | 1S1 | 0 | 1 | ε</option>
+                            <option value="parens">c) Tanda Kurung Seimbang: S → (S) | SS | ε</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label for="cfg-target-select" class="text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">
+                            Target String:
+                        </label>
+                        <select id="cfg-target-select" onchange="loadCfgTarget()" class="bg-slate-900 text-cyan-300 font-mono border border-slate-700 rounded-xl px-4 py-2.5 text-sm font-bold focus:ring-2 focus:ring-cyan-500 outline-none"><option value="ab">Target: "ab"</option><option value="aabb">Target: "aabb"</option><option value="aaabbb">Target: "aaabbb"</option></select>
+                    </div>
+                </div>
+
+                <!-- Konten Utama Simulator CFG -->
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    
+                    <!-- Kolom Kiri: Aturan Produksi & Jejak Derivation -->
+                    <div class="lg:col-span-5 p-6 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between space-y-6">
+                        <div>
+                            <!-- Kartu Aturan Produksi -->
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-5">
+                                <div class="text-xs text-slate-400 mb-1">Aturan Produksi (R):</div>
+                                <div id="cfg-rules-display" class="font-mono text-base sm:text-lg font-bold text-cyan-400">S → aSb | ab</div>
+                                <p id="cfg-grammar-desc" class="text-xs text-slate-400 mt-2 leading-relaxed">Bahasa simetris L = { aⁿbⁿ | n ≥ 1 }. Setiap aturan S → aSb menambahkan pasangan 'a' di kiri dan 'b' di kanan hingga ditutup dengan aturan dasar S → ab.</p>
+                            </div>
+
+                            <!-- Kontrol Langkah Derivation -->
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <button onclick="resetCfgDerivation()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset
+                                </button>
+                                <div class="flex items-center gap-2">
+                                    <button id="btn-cfg-step" onclick="stepCfgDerivation()" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-cyan-600/20 transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-forward-step"></i> Step Derivation
+                                    </button>
+                                    <button id="btn-cfg-all" onclick="completeCfgDerivation()" class="px-3 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 text-xs font-semibold transition">
+                                        Selesaikan
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Daftar Langkah Penurunan (Sentential Forms) -->
+                            <div>
+                                <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                                    <span>Jejak Penurunan (Derivation Steps):</span>
+                                    <span id="cfg-step-counter" class="font-mono text-cyan-400 font-semibold">Langkah 0 / 3</span>
+                                </div>
+                                <div id="cfg-derivation-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- Legend Warna Simbol -->
+                        <div class="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span> Non-Terminal (V)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Terminal (Σ)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Epsilon (ε)</span>
+                        </div>
+                    </div>
+
+                    <!-- Kolom Kanan: Visualisasi Parse Tree SVG Dinamis -->
+                    <div class="lg:col-span-7 p-6 bg-slate-950/60 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-network-wired text-emerald-400"></i> Visualisasi Pohon Penurunan (Parse Tree)
+                            </h3>
+                            <span id="cfg-tree-status" class="text-xs font-mono px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Ekspansi Kedalaman: 0</span>
+                        </div>
+
+                        <!-- Container SVG Dinamis -->
+                        <div class="flex-grow bg-slate-950 border border-slate-800 rounded-xl relative overflow-auto flex items-center justify-center min-h-[340px] p-2">
+                            <svg id="parse-tree-svg" class="w-full h-full min-h-[320px]" viewBox="0 0 600 340"></svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 3: SIMULATOR VISUAL PUSHDOWN AUTOMATA (PDA)                  -->
+        <!-- =================================================================== -->
+        <section id="simulator-pda" class="scroll-mt-24 space-y-6">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">Bagian 03</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Simulator Visual Pushdown Automata (PDA)</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">Amati bagaimana mesin PDA mengenali bahasa <code class="text-emerald-400 font-mono">L = { aⁿbⁿ | n ≥ 1 }</code> menggunakan Pita Input, Transisi State, dan Stack LIFO.</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-8">
+                
+                <!-- Panel Input & Kontrol Eksekusi -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-slate-800">
+                    <div class="flex-grow max-w-xl">
+                        <label for="pda-input-string" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                            Masukkan String Uji untuk L = { aⁿbⁿ | n ≥ 1 }:
+                        </label>
+                        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                            <input type="text" id="pda-input-string" value="aaabbb" maxlength="14" class="w-full font-mono text-base bg-slate-950 text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none lowercase" placeholder="Contoh: aabb, aaabbb, aabbb">
+                            <button onclick="initPdaSimulation()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-sm transition whitespace-nowrap flex items-center gap-2">
+                                <i class="fa-solid fa-upload"></i> Muat Pita
+                            </button>
+                        </div>
+                        <!-- Tombol Preset Cepat -->
+                        <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
+                            <span class="text-slate-400">Contoh uji:</span>
+                            <button onclick="setPdaPreset('aabb')" class="font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-emerald-900/50 text-emerald-300 border border-slate-700 transition">aabb (Valid)</button>
+                            <button onclick="setPdaPreset('aaabbb')" class="font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-emerald-900/50 text-emerald-300 border border-slate-700 transition">aaabbb (Valid)</button>
+                            <button onclick="setPdaPreset('aabbb')" class="font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-rose-900/50 text-rose-300 border border-slate-700 transition">aabbb (Invalid)</button>
+                            <button onclick="setPdaPreset('aaabb')" class="font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-rose-900/50 text-rose-300 border border-slate-700 transition">aaabb (Invalid)</button>
+                            <button onclick="setPdaPreset('aba')" class="font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-rose-900/50 text-rose-300 border border-slate-700 transition">aba (Invalid)</button>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Step & Auto Run -->
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <button onclick="initPdaSimulation()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition" title="Ulangi dari awal">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                        <button id="btn-pda-step" onclick="stepPda()" class="px-4 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-shoe-prints"></i> Langkah Berikutnya
+                        </button>
+                        <button id="btn-pda-auto" onclick="togglePdaAuto()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-1.5"><i class="fa-solid fa-play"></i> Otomatis</button>
+                    </div>
+                </div>
+
+                <!-- 1. VISUALISASI PITA INPUT (INPUT TAPE) & HEAD PEMBACA -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-tape text-cyan-400"></i> Pita Input (Input Tape) &amp; Head Pembaca
+                        </span>
+                        <span id="pda-tape-pointer-info" class="font-mono text-xs text-cyan-400">Posisi Head: Indeks 0 ('a')</span>
+                    </div>
+                    
+                    <div id="pda-tape-container" class="flex items-center justify-center gap-2 overflow-x-auto py-4 px-2"></div>
+                </div>
+
+                <!-- 2. VISUALISASI STATE MESIN & TUMPUKAN STACK (LIFO) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    
+                    <!-- Diagram State Mesin PDA (q0, q1, q2, q_accept) -->
+                    <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-nodes text-indigo-400"></i> Diagram Kontrol State PDA
+                                </h3>
+                                <span class="text-xs font-mono text-slate-400">Simbol Awal Stack: <strong class="text-amber-400">Z₀</strong></span>
+                            </div>
+
+                            <!-- Visualisasi 4 State -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
+                                <!-- State q0 -->
+                                <div id="state-box-q0" class="p-3.5 rounded-xl border-2 border-cyan-500 bg-cyan-950/30 text-center transition-all state-active">
+                                    <div class="w-10 h-10 rounded-full bg-cyan-500 text-slate-950 font-mono font-extrabold flex items-center justify-center mx-auto mb-2 text-xs sm:text-sm">q₀</div>
+                                    <div class="text-xs font-bold text-white">Start State</div>
+                                    <div class="text-[11px] text-slate-400 mt-1">Inisialisasi Stack Z₀</div>
+                                </div>
+
+                                <!-- State q1 -->
+                                <div id="state-box-q1" class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/50 text-center transition-all opacity-50">
+                                    <div class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center mx-auto mb-2 text-xs sm:text-sm">q₁</div>
+                                    <div class="text-xs font-bold text-white">Baca 'a' (PUSH)</div>
+                                    <div class="text-[11px] text-slate-400 mt-1">Simpan 'A' ke Stack</div>
+                                </div>
+
+                                <!-- State q2 -->
+                                <div id="state-box-q2" class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/50 text-center transition-all opacity-50">
+                                    <div class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center mx-auto mb-2 text-xs sm:text-sm">q₂</div>
+                                    <div class="text-xs font-bold text-white">Baca 'b' (POP)</div>
+                                    <div class="text-[11px] text-slate-400 mt-1">Keluarkan 'A' dari Stack</div>
+                                </div>
+
+                                <!-- State q_accept -->
+                                <div id="state-box-q_accept" class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/50 text-center transition-all opacity-50">
+                                    <div class="w-10 h-10 rounded-full bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center mx-auto mb-2 text-xs sm:text-sm">q_acc</div>
+                                    <div class="text-xs font-bold text-white">Accept State</div>
+                                    <div class="text-[11px] text-slate-400 mt-1">Input habis &amp; Stack Z₀</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kotak Log Transisi & Status Akhir -->
+                        <div id="pda-log-box" class="bg-slate-900 border border-slate-800 rounded-xl p-4 mt-2">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Status Transisi Saat Ini:</span>
+                                <span id="pda-status-badge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">SIAP</span>
+                            </div>
+                            <p id="pda-log-text" class="text-sm text-slate-200 font-medium leading-relaxed">Mesin berada di state awal <code class="text-cyan-400 font-mono">q₀</code> dengan penanda dasar stack <code class="text-amber-400 font-mono">Z₀</code>. Siap membaca pita input <strong>"aaabbb"</strong>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Animasi Stack (Tumpukan LIFO) -->
+                    <div class="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-emerald-400"></i> Memori Stack (LIFO)
+                            </h3>
+                            <span id="pda-stack-op-badge" class="text-xs font-mono px-2.5 py-0.5 rounded font-semibold bg-slate-800 text-slate-300">Operasi: IDLE</span>
+                        </div>
+
+                        <!-- Wadah Tabung Stack Visual -->
+                        <div class="flex-grow flex flex-col items-center justify-end bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 min-h-[230px]">
+                            <div class="text-[11px] font-mono text-slate-500 mb-2 uppercase tracking-widest">↓ TOP OF STACK (PUSH / POP) ↓</div>
+                            
+                            <!-- Tabung U-Shape Stack -->
+                            <div id="pda-stack-visual" class="w-44 border-x-4 border-b-4 border-slate-600 rounded-b-2xl p-2.5 flex flex-col-reverse gap-1.5 min-h-[175px] bg-slate-950/90 shadow-inner"></div>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400 mt-3 text-center">
+                            Setiap simbol <code class="text-cyan-300">'a'</code> mendorong <code class="text-emerald-300">'A'</code> ke puncak stack. Setiap simbol <code class="text-amber-300">'b'</code> mengeluarkan <code class="text-emerald-300">'A'</code> teratas.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 4: KUIS INTERAKTIF CFL                                       -->
+        <!-- =================================================================== -->
+        <section id="kuis-interaktif" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-purple-500 pl-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-purple-400 font-bold">Bagian 04</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Kuis Evaluasi Pemahaman CFL</h2>
+                    <p class="text-slate-400 text-sm sm:text-base mt-1">Uji pemahaman Anda mengenai Hierarki Chomsky, CFG, ambiguitas, dan Pushdown Automata.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-xl self-start sm:self-auto">
+                    <span class="text-xs text-slate-400">Skor Anda:</span>
+                    <span id="quiz-score-display" class="font-mono text-base font-extrabold text-cyan-400">0 / 5</span>
+                    <button onclick="resetQuiz()" class="ml-2 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+                        Ulangi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar 5 Soal Kuis -->
+            <div id="quiz-container" class="space-y-5"></div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project text-indigo-400"></i>
+                <span class="font-semibold text-slate-300">Modul Interaktif Context-Free Language (CFL)</span> — Teori Bahasa Formal &amp; Automata
+            </div>
+            <div>
+                Dirancang untuk pembelajaran mandiri &amp; demonstrasi kelas Informatika / Ilmu Komputer.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- JAVASCRIPT LOGIKA INTERAKTIF & VISUALISASI                              -->
+    <!-- ======================================================================= -->
+    <script>
+        /* =====================================================================
+           0. FUNGSI UNDUH MANDIRI (DOWNLOAD INDEX.HTML VIA BLOB)
+           ===================================================================== */
+        function downloadStandaloneIndex() {
+            const btn = document.getElementById('download-index-btn');
+            const originalHtml = btn.innerHTML;
+
+            // Kloning DOM saat ini agar pembersihan elemen dinamis tidak mengganggu tampilan aktif
+            const clonedDoc = document.documentElement.cloneNode(true);
+
+            // Hapus atribut inline/dinamis yang akan dirender ulang saat halaman dibuka
+            const dynamicIds = [
+                'parse-tree-svg',
+                'cfg-derivation-list',
+                'pda-tape-container',
+                'pda-stack-visual',
+                'quiz-container'
+            ];
+            dynamicIds.forEach(id => {
+                const el = clonedDoc.querySelector('#' + id);
+                if (el) el.innerHTML = '';
+            });
+
+            // Kembalikan teks tombol download di dalam kloningan
+            const clonedBtn = clonedDoc.querySelector('#download-index-btn');
+            if (clonedBtn) clonedBtn.innerHTML = originalHtml;
+
+            // Gabungkan DOCTYPE dengan outerHTML yang sudah bersih
+            const fullHtmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+            const blob = new Blob([fullHtmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'index.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Bebaskan memori URL objek setelah selesai
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            // Umpan balik visual singkat pada tombol
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Terunduh!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+            }, 2000);
+        }
+
+        /* =====================================================================
+           1. VISUALISASI INTERAKTIF 4-TUPLE CFG (BAGIAN 1)
+           ===================================================================== */
+        const tupleDefinitions = {
+            V: {
+                badge: 'V — Variabel',
+                badgeClass: 'bg-indigo-600 text-white',
+                borderClass: 'border-indigo-500/40',
+                btnActiveClass: 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30',
+                btnDefaultText: 'text-indigo-400',
+                title: 'Himpunan Simbol Non-Terminal',
+                desc: 'Himpunan berhingga dari simbol-simbol variabel (non-terminal) yang berperan sebagai perantara dan masih dapat diturunkan menjadi simbol lain. Umumnya ditulis dengan huruf kapital.',
+                example: 'V = { E, T, F }'
+            },
+            Sigma: {
+                badge: 'Σ — Terminal',
+                badgeClass: 'bg-emerald-600 text-white',
+                borderClass: 'border-emerald-500/40',
+                btnActiveClass: 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30',
+                btnDefaultText: 'text-emerald-400',
+                title: 'Himpunan Simbol Terminal (Alfabet)',
+                desc: 'Himpunan simbol dasar pembentuk string akhir bahasa yang tidak dapat diturunkan lagi. Harus saling lepas dengan himpunan variabel (V ∩ Σ = ∅).',
+                example: 'Σ = { +, *, (, ), id }'
+            },
+            R: {
+                badge: 'R — Aturan Produksi',
+                badgeClass: 'bg-amber-600 text-slate-950',
+                borderClass: 'border-amber-500/40',
+                btnActiveClass: 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/30',
+                btnDefaultText: 'text-amber-400',
+                title: 'Relasi / Aturan Substitusi (Production Rules)',
+                desc: 'Himpunan berhingga aturan penurunan berbentuk A → α, di mana A ∈ V adalah satu simbol non-terminal dan α ∈ (V ∪ Σ)* adalah rangkaian variabel dan/atau terminal.',
+                example: 'R = { E → E + T | T,  T → T * F | F,  F → (E) | id }'
+            },
+            S: {
+                badge: 'S — Simbol Awal',
+                badgeClass: 'bg-purple-600 text-white',
+                borderClass: 'border-purple-500/40',
+                btnActiveClass: 'bg-purple-600 text-white shadow-md shadow-purple-600/30',
+                btnDefaultText: 'text-purple-400',
+                title: 'Start Symbol (Simbol Awal Penurunan)',
+                desc: 'Satu simbol variabel khusus (S ∈ V) yang menjadi titik awal dimulainya seluruh proses penurunan (derivation) untuk membentuk string yang valid dalam bahasa.',
+                example: 'S = E (Ekspresi)'
+            }
+        };
+
+        function selectTuple(key) {
+            const data = tupleDefinitions[key];
+            if (!data) return;
+
+            ['V', 'Sigma', 'R', 'S'].forEach(k => {
+                const btn = document.getElementById(`tuple-btn-${k}`);
+                if (!btn) return;
+                if (k === key) {
+                    btn.className = `px-3.5 py-1.5 rounded-xl ${tupleDefinitions[k].btnActiveClass} transition transform scale-105 focus:outline-none`;
+                } else {
+                    btn.className = `px-3.5 py-1.5 rounded-xl bg-slate-800 ${tupleDefinitions[k].btnDefaultText} hover:bg-slate-700 transition transform hover:scale-105 focus:outline-none`;
+                }
+            });
+
+            const card = document.getElementById('tuple-detail-card');
+            card.className = `bg-slate-950/90 border ${data.borderClass} rounded-xl p-5 transition-all`;
+            
+            const badge = document.getElementById('tuple-badge');
+            badge.className = `px-2.5 py-0.5 rounded-md text-xs font-mono font-bold ${data.badgeClass}`;
+            badge.textContent = data.badge;
+
+            document.getElementById('tuple-title').textContent = data.title;
+            document.getElementById('tuple-desc').textContent = data.desc;
+            document.getElementById('tuple-example').textContent = data.example;
+        }
+
+        /* =====================================================================
+           2. SIMULATOR INTERAKTIF CFG & PARSE TREE SVG DINAMIS (BAGIAN 2)
+           ===================================================================== */
+        const cfgPresets = {
+            anbn: {
+                rulesText: 'S → aSb | ab',
+                desc: "Bahasa simetris L = { aⁿbⁿ | n ≥ 1 }. Setiap aturan S → aSb menambahkan pasangan 'a' di kiri dan 'b' di kanan hingga ditutup dengan aturan dasar S → ab.",
+                targets: {
+                    'ab': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: 'ab', rule: 'S → ab' }
+                        ],
+                        tree: { label: 'S', children: [{ label: 'a' }, { label: 'b' }] }
+                    },
+                    'aabb': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: 'aSb', rule: 'S → aSb' },
+                            { form: 'aabb', rule: 'S → ab' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [
+                                { label: 'a' },
+                                { label: 'S', children: [{ label: 'a' }, { label: 'b' }] },
+                                { label: 'b' }
+                            ]
+                        }
+                    },
+                    'aaabbb': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: 'aSb', rule: 'S → aSb' },
+                            { form: 'aaSbb', rule: 'S → aSb' },
+                            { form: 'aaabbb', rule: 'S → ab' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [
+                                { label: 'a' },
+                                {
+                                    label: 'S',
+                                    children: [
+                                        { label: 'a' },
+                                        { label: 'S', children: [{ label: 'a' }, { label: 'b' }] },
+                                        { label: 'b' }
+                                    ]
+                                },
+                                { label: 'b' }
+                            ]
+                        }
+                    }
+                }
+            },
+            palindrome: {
+                rulesText: 'S → 0S0 | 1S1 | 0 | 1 | ε',
+                desc: 'Menghasilkan string palindrom biner (dibaca sama dari depan maupun belakang) dengan membungkus bagian tengah secara simetris.',
+                targets: {
+                    '010': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: '0S0', rule: 'S → 0S0' },
+                            { form: '010', rule: 'S → 1' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [{ label: '0' }, { label: 'S', children: [{ label: '1' }] }, { label: '0' }]
+                        }
+                    },
+                    '1001': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: '1S1', rule: 'S → 1S1' },
+                            { form: '10S01', rule: 'S → 0S0' },
+                            { form: '1001', rule: 'S → ε (string kosong)' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [
+                                { label: '1' },
+                                {
+                                    label: 'S',
+                                    children: [
+                                        { label: '0' },
+                                        { label: 'S', children: [{ label: 'ε' }] },
+                                        { label: '0' }
+                                    ]
+                                },
+                                { label: '1' }
+                            ]
+                        }
+                    },
+                    '01110': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: '0S0', rule: 'S → 0S0' },
+                            { form: '01S10', rule: 'S → 1S1' },
+                            { form: '01110', rule: 'S → 1' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [
+                                { label: '0' },
+                                {
+                                    label: 'S',
+                                    children: [
+                                        { label: '1' },
+                                        { label: 'S', children: [{ label: '1' }] },
+                                        { label: '1' }
+                                    ]
+                                },
+                                { label: '0' }
+                            ]
+                        }
+                    }
+                }
+            },
+            parens: {
+                rulesText: 'S → (S) | SS | ε',
+                desc: 'Tata bahasa standar untuk memvalidasi tanda kurung buka dan tutup yang seimbang, baik bertingkat (( )) maupun berdampingan ()().',
+                targets: {
+                    '(())': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: '(S)', rule: 'S → (S)' },
+                            { form: '((S))', rule: 'S → (S)' },
+                            { form: '(())', rule: 'S → ε' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [
+                                { label: '(' },
+                                {
+                                    label: 'S',
+                                    children: [
+                                        { label: '(' },
+                                        { label: 'S', children: [{ label: 'ε' }] },
+                                        { label: ')' }
+                                    ]
+                                },
+                                { label: ')' }
+                            ]
+                        }
+                    },
+                    '()()': {
+                        steps: [
+                            { form: 'S', rule: 'Simbol Awal' },
+                            { form: 'SS', rule: 'S → SS' },
+                            { form: '(S)S', rule: 'S pertama → (S)' },
+                            { form: '()S', rule: 'S pertama → ε' },
+                            { form: '()(S)', rule: 'S kedua → (S)' },
+                            { form: '()()', rule: 'S kedua → ε' }
+                        ],
+                        tree: {
+                            label: 'S',
+                            children: [
+                                {
+                                    label: 'S',
+                                    children: [{ label: '(' }, { label: 'S', children: [{ label: 'ε' }] }, { label: ')' }]
+                                },
+                                {
+                                    label: 'S',
+                                    children: [{ label: '(' }, { label: 'S', children: [{ label: 'ε' }] }, { label: ')' }]
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        };
+
+        let currentPresetKey = 'anbn';
+        let currentTargetKey = 'aaabbb';
+        let currentCfgStepIndex = 0;
+
+        function changeCfgPreset() {
+            currentPresetKey = document.getElementById('cfg-preset-select').value;
+            const preset = cfgPresets[currentPresetKey];
+            
+            document.getElementById('cfg-rules-display').textContent = preset.rulesText;
+            document.getElementById('cfg-grammar-desc').textContent = preset.desc;
+
+            const targetSelect = document.getElementById('cfg-target-select');
+            targetSelect.innerHTML = '';
+            const keys = Object.keys(preset.targets);
+            keys.forEach(k => {
+                const opt = document.createElement('option');
+                opt.value = k;
+                opt.textContent = `Target: "${k}"`;
+                targetSelect.appendChild(opt);
+            });
+
+            // Pilih target terakhir sebagai default yang menarik
+            currentTargetKey = keys[keys.length - 1];
+            targetSelect.value = currentTargetKey;
+            resetCfgDerivation();
+        }
+
+        function loadCfgTarget() {
+            currentTargetKey = document.getElementById('cfg-target-select').value;
+            resetCfgDerivation();
+        }
+
+        function resetCfgDerivation() {
+            currentCfgStepIndex = 0;
+            renderCfgState();
+        }
+
+        function stepCfgDerivation() {
+            const totalSteps = cfgPresets[currentPresetKey].targets[currentTargetKey].steps.length;
+            if (currentCfgStepIndex < totalSteps - 1) {
+                currentCfgStepIndex++;
+                renderCfgState();
+            }
+        }
+
+        function completeCfgDerivation() {
+            const totalSteps = cfgPresets[currentPresetKey].targets[currentTargetKey].steps.length;
+            currentCfgStepIndex = totalSteps - 1;
+            renderCfgState();
+        }
+
+        function formatSententialForm(str) {
+            return str.split('').map(ch => {
+                if (ch === 'S') {
+                    return `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 font-bold">S</span>`;
+                }
+                return `<span class="text-emerald-300 font-bold">${ch}</span>`;
+            }).join('');
+        }
+
+        function renderCfgState() {
+            const targetData = cfgPresets[currentPresetKey].targets[currentTargetKey];
+            const steps = targetData.steps;
+            const maxStep = steps.length - 1;
+
+            // Update counter & tombol
+            document.getElementById('cfg-step-counter').textContent = `Langkah ${currentCfgStepIndex} / ${maxStep}`;
+            document.getElementById('btn-cfg-step').disabled = currentCfgStepIndex >= maxStep;
+            document.getElementById('btn-cfg-step').classList.toggle('opacity-50', currentCfgStepIndex >= maxStep);
+
+            // Render list langkah penurunan
+            const listEl = document.getElementById('cfg-derivation-list');
+            listEl.innerHTML = '';
+
+            for (let i = 0; i <= currentCfgStepIndex; i++) {
+                const item = steps[i];
+                const isLatest = i === currentCfgStepIndex;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-2.5 rounded-lg border text-sm font-mono transition ${
+                    isLatest ? 'bg-slate-800/90 border-cyan-500/50 shadow-sm' : 'bg-slate-950/70 border-slate-800/80 text-slate-400'
+                }`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-500 w-5">${i === 0 ? ' ' : '⇒'}</span>
+                        <div>${formatSententialForm(item.form)}</div>
+                    </div>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">${item.rule}</span>
+                `;
+                listEl.appendChild(row);
+            }
+
+            // Update status tree badge
+            const treeStatus = document.getElementById('cfg-tree-status');
+            if (currentCfgStepIndex === maxStep) {
+                treeStatus.className = 'text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold';
+                treeStatus.textContent = `Selesai: "${currentTargetKey}"`;
+            } else {
+                treeStatus.className = 'text-xs font-mono px-2.5 py-1 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                treeStatus.textContent = `Ekspansi Kedalaman: ${currentCfgStepIndex}`;
+            }
+
+            // Render SVG Parse Tree sesuai kedalaman langkah saat ini
+            renderDynamicParseTree(targetData.tree, currentCfgStepIndex, currentCfgStepIndex === maxStep);
+        }
+
+        // Fungsi memotong pohon sesuai langkah penurunan saat ini
+        function cloneTreeToStep(node, stepBudget, isComplete) {
+            if (isComplete) return JSON.parse(JSON.stringify(node));
+            
+            // Hitung berapa banyak ekspansi Non-Terminal 'S' yang sudah dilakukan
+            let expansionsLeft = stepBudget;
+            function traverse(n) {
+                const copy = { label: n.label };
+                if (n.children && n.children.length > 0) {
+                    if (n.label === 'S' && expansionsLeft > 0) {
+                        expansionsLeft--;
+                        copy.children = n.children.map(child => traverse(child));
+                    }
+                }
+                return copy;
+            }
+            return traverse(node);
+        }
+
+        function renderDynamicParseTree(fullTree, stepIndex, isComplete) {
+            const svg = document.getElementById('parse-tree-svg');
+            svg.innerHTML = '';
+
+            const visibleTree = cloneTreeToStep(fullTree, stepIndex, isComplete);
+
+            // Hitung koordinat layout pohon secara rekursif
+            let leafCounter = 0;
+            let maxDepth = 0;
+
+            function assignPositions(node, depth) {
+                if (depth > maxDepth) maxDepth = depth;
+                if (!node.children || node.children.length === 0) {
+                    node.xIndex = leafCounter++;
+                    node.depth = depth;
+                } else {
+                    node.children.forEach(c => assignPositions(c, depth + 1));
+                    const firstX = node.children[0].xIndex;
+                    const lastX = node.children[node.children.length - 1].xIndex;
+                    node.xIndex = (firstX + lastX) / 2;
+                    node.depth = depth;
+                }
+            }
+
+            assignPositions(visibleTree, 0);
+
+            const width = 600;
+            const height = 340;
+            const paddingX = 60;
+            const paddingY = 45;
+            const usableW = width - paddingX * 2;
+            const usableH = height - paddingY * 2;
+
+            const totalLeaves = Math.max(leafCounter - 1, 1);
+            const levelHeight = maxDepth > 0 ? Math.min(72, usableH / maxDepth) : 0;
+
+            function getCoords(node) {
+                const x = leafCounter === 1 ? width / 2 : paddingX + (node.xIndex / totalLeaves) * usableW;
+                const y = paddingY + node.depth * levelHeight;
+                return { x, y };
+            }
+
+            // Gambar garis (edges) terlebih dahulu
+            function drawEdges(node) {
+                if (!node.children) return;
+                const p1 = getCoords(node);
+                node.children.forEach(child => {
+                    const p2 = getCoords(child);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', p1.x);
+                    line.setAttribute('y1', p1.y);
+                    line.setAttribute('x2', p2.x);
+                    line.setAttribute('y2', p2.y);
+                    line.setAttribute('stroke', '#475569');
+                    line.setAttribute('stroke-width', '2');
+                    svg.appendChild(line);
+                    drawEdges(child);
+                });
+            }
+
+            // Gambar simpul (nodes)
+            function drawNodes(node) {
+                const { x, y } = getCoords(node);
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+
+                const isNonTerminal = node.label === 'S';
+                const isEpsilon = node.label === 'ε';
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', x);
+                circle.setAttribute('cy', y);
+                circle.setAttribute('r', isNonTerminal ? '17' : '15');
+                circle.setAttribute('fill', isNonTerminal ? '#4f46e5' : (isEpsilon ? '#d97706' : '#059669'));
+                circle.setAttribute('stroke', isNonTerminal ? '#818cf8' : (isEpsilon ? '#fbbf24' : '#34d399'));
+                circle.setAttribute('stroke-width', '2');
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', x);
+                text.setAttribute('y', y + 5);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('fill', '#ffffff');
+                text.setAttribute('font-family', 'JetBrains Mono, monospace');
+                text.setAttribute('font-size', '14');
+                text.setAttribute('font-weight', 'bold');
+                text.textContent = node.label;
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                svg.appendChild(g);
+
+                if (node.children) {
+                    node.children.forEach(child => drawNodes(child));
+                }
+            }
+
+            drawEdges(visibleTree);
+            drawNodes(visibleTree);
+        }
+
+        /* =====================================================================
+           3. SIMULATOR VISUAL PUSHDOWN AUTOMATA (PDA) UNTUK L = { a^n b^n }
+           ===================================================================== */
+        let pdaState = {
+            input: 'aaabbb',
+            head: 0,
+            currentState: 'q0',
+            stack: ['Z₀'],
+            status: 'RUNNING', // RUNNING, ACCEPTED, REJECTED
+            autoTimer: null
+        };
+
+        function setPdaPreset(str) {
+            document.getElementById('pda-input-string').value = str;
+            initPdaSimulation();
+        }
+
+        function initPdaSimulation() {
+            stopPdaAuto();
+            let rawInput = document.getElementById('pda-input-string').value.trim().toLowerCase();
+            if (!rawInput) rawInput = 'ab';
+
+            pdaState = {
+                input: rawInput,
+                head: 0,
+                currentState: 'q0',
+                stack: ['Z₀'],
+                status: 'RUNNING',
+                autoTimer: null
+            };
+
+            document.getElementById('btn-pda-step').disabled = false;
+            document.getElementById('btn-pda-step').classList.remove('opacity-50');
+            
+            updatePdaUi(
+                'SIAP',
+                'bg-cyan-500/20 text-cyan-300',
+                'IDLE',
+                `Mesin berada di state awal <code class="text-cyan-400 font-mono">q₀</code> dengan penanda dasar stack <code class="text-amber-400 font-mono">Z₀</code>. Siap membaca pita input <strong>"${rawInput}"</strong>.`
+            );
+        }
+
+        function stepPda() {
+            if (pdaState.status !== 'RUNNING') return;
+
+            const ch = pdaState.head < pdaState.input.length ? pdaState.input[pdaState.head] : 'ε';
+            const topStack = pdaState.stack[pdaState.stack.length - 1];
+
+            // Transisi 1: q0 -> q1 (ε-transition untuk masuk ke fase membaca 'a')
+            if (pdaState.currentState === 'q0') {
+                pdaState.currentState = 'q1';
+                updatePdaUi(
+                    'TRANSISI ε',
+                    'bg-indigo-500/20 text-indigo-300',
+                    'NONE',
+                    `Transisi ε dari <code class="text-cyan-400 font-mono">q₀</code> menuju <code class="text-cyan-400 font-mono">q₁</code>. Mesin siap membaca simbol <code class="text-cyan-300 font-mono">'a'</code> pertama.`
+                );
+                return;
+            }
+
+            // Transisi 2: Di state q1 (fase membaca 'a' dan PUSH 'A')
+            if (pdaState.currentState === 'q1') {
+                if (ch === 'a') {
+                    pdaState.stack.push('A');
+                    pdaState.head++;
+                    updatePdaUi(
+                        'MEMBACA INPUT',
+                        'bg-cyan-500/20 text-cyan-300',
+                        'PUSH (A)',
+                        `Membaca <code class="text-cyan-300 font-mono">'a'</code> pada posisi ${pdaState.head - 1}. Melakukan <strong>PUSH 'A'</strong> ke puncak stack dan tetap di state <code class="text-cyan-400 font-mono">q₁</code>.`
+                    );
+                } else if (ch === 'b') {
+                    // Beralih ke q2 dan POP 'A' jika ada
+                    if (topStack === 'A') {
+                        pdaState.currentState = 'q2';
+                        pdaState.stack.pop();
+                        pdaState.head++;
+                        updatePdaUi(
+                            'PINDAH FASE',
+                            'bg-amber-500/20 text-amber-300',
+                            'POP (A)',
+                            `Membaca <code class="text-amber-300 font-mono">'b'</code> pertama! Pindah dari <code class="text-cyan-400 font-mono">q₁</code> ke <code class="text-cyan-400 font-mono">q₂</code> dan melakukan <strong>POP 'A'</strong> dari stack.`
+                        );
+                    } else {
+                        rejectPda(`Ditolak! Membaca <code class="text-rose-300 font-mono">'b'</code> sebelum ada simbol <code class="text-cyan-300 font-mono">'a'</code> (Stack kosong / hanya berisi Z₀).`);
+                    }
+                } else if (ch === 'ε') {
+                    rejectPda(`Ditolak! Pita input berakhir di state <code class="text-cyan-400 font-mono">q₁</code> tanpa menemukan simbol <code class="text-amber-300 font-mono">'b'</code> (n harus ≥ 1).`);
+                } else {
+                    rejectPda(`Ditolak! Karakter tidak dikenal <code class="text-rose-300 font-mono">'${ch}'</code> di luar alfabet Σ = {a, b}.`);
+                }
+                return;
+            }
+
+            // Transisi 3: Di state q2 (fase membaca 'b' dan POP 'A')
+            if (pdaState.currentState === 'q2') {
+                if (ch === 'b') {
+                    if (topStack === 'A') {
+                        pdaState.stack.pop();
+                        pdaState.head++;
+                        updatePdaUi(
+                            'MEMBACA INPUT',
+                            'bg-amber-500/20 text-amber-300',
+                            'POP (A)',
+                            `Membaca <code class="text-amber-300 font-mono">'b'</code> pada posisi ${pdaState.head - 1}. Melakukan <strong>POP 'A'</strong> dari puncak stack di state <code class="text-cyan-400 font-mono">q₂</code>.`
+                        );
+                    } else {
+                        rejectPda(`Ditolak! Jumlah huruf <code class="text-amber-300 font-mono">'b'</code> melebihi jumlah <code class="text-cyan-300 font-mono">'a'</code> (Stack sudah mencapai dasar Z₀ sehingga tidak ada lagi 'A' untuk di-POP).`);
+                    }
+                } else if (ch === 'a') {
+                    rejectPda(`Ditolak! Ditemukan huruf <code class="text-cyan-300 font-mono">'a'</code> setelah huruf <code class="text-amber-300 font-mono">'b'</code> pada state <code class="text-cyan-400 font-mono">q₂</code> (melanggar urutan aⁿbⁿ).`);
+                } else if (ch === 'ε') {
+                    // Akhir input: cek apakah stack kembali ke Z0
+                    if (topStack === 'Z₀') {
+                        pdaState.currentState = 'q_accept';
+                        pdaState.status = 'ACCEPTED';
+                        stopPdaAuto();
+                        document.getElementById('btn-pda-step').disabled = true;
+                        document.getElementById('btn-pda-step').classList.add('opacity-50');
+                        updatePdaUi(
+                            'DITERIMA (ACCEPTED)',
+                            'bg-emerald-500 text-slate-950',
+                            'STACK BERSIH (Z₀)',
+                            `<strong>String DITERIMA!</strong> Seluruh pita input telah selesai dibaca dan isi stack kembali ke penanda dasar <code class="text-amber-400 font-mono">Z₀</code> pada state <code class="text-emerald-400 font-mono">q_accept</code>.`
+                        );
+                    } else {
+                        rejectPda(`Ditolak! Pita input sudah habis, tetapi masih tersisa <strong>${pdaState.stack.length - 1} simbol 'A'</strong> di dalam stack (jumlah 'a' lebih banyak dari 'b').`);
+                    }
+                } else {
+                    rejectPda(`Ditolak! Karakter tidak valid <code class="text-rose-300 font-mono">'${ch}'</code>.`);
+                }
+            }
+        }
+
+        function rejectPda(reasonHtml) {
+            pdaState.status = 'REJECTED';
+            stopPdaAuto();
+            document.getElementById('btn-pda-step').disabled = true;
+            document.getElementById('btn-pda-step').classList.add('opacity-50');
+            updatePdaUi(
+                'DITOLAK (REJECTED)',
+                'bg-rose-600 text-white',
+                'ERROR / HALT',
+                `<strong>String DITOLAK!</strong> ${reasonHtml}`
+            );
+        }
+
+        function togglePdaAuto() {
+            if (pdaState.autoTimer) {
+                stopPdaAuto();
+            } else {
+                if (pdaState.status !== 'RUNNING') initPdaSimulation();
+                const btn = document.getElementById('btn-pda-auto');
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> Jeda';
+                btn.classList.replace('bg-indigo-600', 'bg-amber-600');
+                pdaState.autoTimer = setInterval(() => {
+                    if (pdaState.status === 'RUNNING') {
+                        stepPda();
+                    } else {
+                        stopPdaAuto();
+                    }
+                }, 850);
+            }
+        }
+
+        function stopPdaAuto() {
+            if (pdaState.autoTimer) {
+                clearInterval(pdaState.autoTimer);
+                pdaState.autoTimer = null;
+            }
+            const btn = document.getElementById('btn-pda-auto');
+            btn.innerHTML = '<i class="fa-solid fa-play"></i> Otomatis';
+            btn.classList.replace('bg-amber-600', 'bg-indigo-600');
+        }
+
+        function updatePdaUi(statusText, statusClass, stackOpText, logHtml) {
+            // 1. Render Pita Input & Head
+            const tapeContainer = document.getElementById('pda-tape-container');
+            tapeContainer.innerHTML = '';
+
+            const chars = [...pdaState.input.split(''), 'ε'];
+            chars.forEach((char, idx) => {
+                const isCurrent = idx === pdaState.head;
+                const isPast = idx < pdaState.head;
+
+                const cellWrapper = document.createElement('div');
+                cellWrapper.className = 'flex flex-col items-center';
+
+                // Indikator Head di atas sel aktif
+                const headMarker = document.createElement('div');
+                headMarker.className = `h-6 flex items-center justify-center text-xs font-mono font-bold mb-1 ${
+                    isCurrent ? 'text-cyan-400 animate-bounce' : 'text-transparent'
+                }`;
+                headMarker.innerHTML = '<i class="fa-solid fa-caret-down text-base"></i>';
+
+                const box = document.createElement('div');
+                box.className = `w-11 h-11 sm:w-12 sm:h-12 rounded-xl font-mono text-lg font-extrabold flex items-center justify-center border-2 transition-all ${
+                    isCurrent
+                        ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-lg shadow-cyan-500/25 scale-110'
+                        : isPast
+                        ? 'bg-slate-900 border-slate-800 text-slate-600'
+                        : 'bg-slate-900 border-slate-700 text-slate-300'
+                }`;
+                box.textContent = char;
+
+                const idxLabel = document.createElement('span');
+                idxLabel.className = 'text-[10px] font-mono text-slate-500 mt-1';
+                idxLabel.textContent = char === 'ε' ? 'END' : idx;
+
+                cellWrapper.appendChild(headMarker);
+                cellWrapper.appendChild(box);
+                cellWrapper.appendChild(idxLabel);
+                tapeContainer.appendChild(cellWrapper);
+            });
+
+            document.getElementById('pda-tape-pointer-info').textContent =
+                pdaState.head < pdaState.input.length
+                    ? `Posisi Head: Indeks ${pdaState.head} ('${pdaState.input[pdaState.head]}')`
+                    : `Posisi Head: Akhir Pita (ε)`;
+
+            // 2. Highlight State Mesin
+            const states = ['q0', 'q1', 'q2', 'q_accept'];
+            states.forEach(st => {
+                const box = document.getElementById(`state-box-${st}`);
+                const circle = box.querySelector('div');
+                if (st === pdaState.currentState) {
+                    const isAcc = st === 'q_accept';
+                    box.className = `p-3.5 rounded-xl border-2 ${isAcc ? 'border-emerald-400 bg-emerald-950/40' : 'border-cyan-500 bg-cyan-950/30'} text-center transition-all state-active`;
+                    circle.className = `w-10 h-10 rounded-full ${isAcc ? 'bg-emerald-400 text-slate-950' : 'bg-cyan-500 text-slate-950'} font-mono font-extrabold flex items-center justify-center mx-auto mb-2 text-xs sm:text-sm`;
+                } else {
+                    box.className = 'p-3.5 rounded-xl border border-slate-800 bg-slate-900/50 text-center transition-all opacity-50';
+                    circle.className = 'w-10 h-10 rounded-full bg-slate-800 text-slate-400 font-mono font-extrabold flex items-center justify-center mx-auto mb-2 text-xs sm:text-sm';
+                }
+            });
+
+            // 3. Render Visual Stack
+            const stackContainer = document.getElementById('pda-stack-visual');
+            stackContainer.innerHTML = '';
+            pdaState.stack.forEach((item, index) => {
+                const isBase = item === 'Z₀';
+                const isTop = index === pdaState.stack.length - 1;
+                const itemEl = document.createElement('div');
+                itemEl.className = `w-full py-1.5 rounded-lg font-mono text-sm font-extrabold text-center border animate-push ${
+                    isBase
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                        : isTop
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-sm'
+                        : 'bg-indigo-500/20 border-indigo-500/40 text-indigo-200'
+                }`;
+                itemEl.textContent = isBase ? 'Z₀ (Dasar Stack)' : item;
+                stackContainer.appendChild(itemEl);
+            });
+
+            // 4. Update Status & Log
+            const statusBadge = document.getElementById('pda-status-badge');
+            statusBadge.className = `text-xs font-mono font-bold px-2.5 py-0.5 rounded ${statusClass}`;
+            statusBadge.textContent = statusText;
+
+            const opBadge = document.getElementById('pda-stack-op-badge');
+            opBadge.textContent = `Operasi: ${stackOpText}`;
+            opBadge.className = `text-xs font-mono px-2.5 py-0.5 rounded font-semibold ${
+                stackOpText.includes('PUSH')
+                    ? 'bg-cyan-500/20 text-cyan-300'
+                    : stackOpText.includes('POP')
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'bg-slate-800 text-slate-300'
+            }`;
+
+            document.getElementById('pda-log-text').innerHTML = logHtml;
+        }
+
+        /* =====================================================================
+           4. KUIS INTERAKTIF CFL (BAGIAN 4)
+           ===================================================================== */
+        const quizQuestions = [
+            {
+                q: '1. Pada Hierarki Chomsky, Context-Free Language (CFL) berada pada level berapa dan dikenali oleh model mesin automata apa?',
+                options: [
+                    'Level 3 — Finite Automata (DFA/NFA)',
+                    'Level 2 — Pushdown Automata (PDA)',
+                    'Level 1 — Linear Bounded Automata',
+                    'Level 0 — Turing Machine'
+                ],
+                answer: 1,
+                explanation: 'CFL berada pada Level 2 Hierarki Chomsky dan dikenali oleh Pushdown Automata (PDA) yang memiliki tambahan memori Stack (tumpukan).'
+            },
+            {
+                q: '2. Mengapa tata bahasa pada CFL disebut "Context-Free" (Bebas Konteks)?',
+                options: [
+                    'Karena tidak memiliki simbol terminal sama sekali',
+                    'Karena ruas kiri aturan produksi hanya berupa satu simbol variabel (A → α) tanpa bergantung pada simbol di sekitarnya',
+                    'Karena semua string yang dihasilkan selalu memiliki panjang tetap',
+                    'Karena tidak memerlukan simbol awal (Start Symbol)'
+                ],
+                answer: 1,
+                explanation: 'Aturan produksi CFG berbentuk A → α (A ∈ V), artinya variabel A dapat diturunkan kapan saja tanpa melihat konteks simbol di sebelah kiri maupun kanannya.'
+            },
+            {
+                q: '3. Kapan sebuah Context-Free Grammar (CFG) dikatakan bersifat AMBIGU?',
+                options: [
+                    'Jika grammar tersebut tidak menghasilkan string apa pun',
+                    'Jika aturan produksinya mengandung simbol epsilon (ε)',
+                    'Jika terdapat minimal satu string yang dapat menghasilkan dua atau lebih Parse Tree yang berbeda',
+                    'Jika jumlah simbol terminal lebih banyak dari variabel'
+                ],
+                answer: 2,
+                explanation: 'Ambiguitas terjadi ketika satu string yang sama memiliki lebih dari satu pohon penurunan (Parse Tree), yang dapat menimbulkan perbedaan makna sintaks (seperti urutan operasi matematika).'
+            },
+            {
+                q: '4. Manakah di antara bahasa formal berikut yang BUKAN merupakan Context-Free Language (Non-CFL)?',
+                options: [
+                    'L = { aⁿbⁿ | n ≥ 1 }',
+                    'L = { w wᴿ | w ∈ {0, 1}* } (Palindrom genap)',
+                    'L = { aⁿbⁿcⁿ | n ≥ 1 }',
+                    'Bahasa tanda kurung seimbang S → (S) | SS | ε'
+                ],
+                answer: 2,
+                explanation: 'Bahasa L = { aⁿbⁿcⁿ | n ≥ 1 } bukan CFL karena PDA hanya memiliki satu Stack. Setelah stack dipakai mencocokkan aⁿ dengan bⁿ, memori stack sudah kosong saat membaca cⁿ.'
+            },
+            {
+                q: '5. Prinsip memori apakah yang digunakan pada Stack milik Pushdown Automata (PDA) saat memproses string?',
+                options: [
+                    'FIFO (First In, First Out)',
+                    'LIFO (Last In, First Out)',
+                    'Random Access Memory (RAM)',
+                    'Priority Queue'
+                ],
+                answer: 1,
+                explanation: 'Stack bekerja dengan prinsip LIFO (Last In, First Out): simbol yang terakhir dimasukkan (PUSH) ke puncak stack adalah simbol yang pertama kali dikeluarkan (POP).'
+            }
+        ];
+
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, qIdx) => {
+                const answered = userAnswers[qIdx] !== null;
+                const isCorrect = userAnswers[qIdx] === item.answer;
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-6 transition';
+
+                let optionsHtml = '';
+                item.options.forEach((optText, optIdx) => {
+                    let btnClass = 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/60 hover:bg-slate-800/60';
+                    let iconHtml = `<span class="w-6 h-6 rounded-full border border-slate-700 flex items-center justify-center text-xs font-mono mr-3 shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                    if (answered) {
+                        if (optIdx === item.answer) {
+                            btnClass = 'bg-emerald-950/50 border-emerald-500 text-emerald-200 font-semibold';
+                            iconHtml = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs mr-3 shrink-0"><i class="fa-solid fa-check"></i></span>`;
+                        } else if (optIdx === userAnswers[qIdx]) {
+                            btnClass = 'bg-rose-950/50 border-rose-500 text-rose-200';
+                            iconHtml = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs mr-3 shrink-0"><i class="fa-solid fa-xmark"></i></span>`;
+                        } else {
+                            btnClass = 'bg-slate-950/40 border-slate-800/50 text-slate-500 opacity-60';
+                        }
+                    }
+
+                    optionsHtml += `
+                        <button onclick="answerQuiz(${qIdx}, ${optIdx})" ${answered ? 'disabled' : ''}
+                            class="w-full text-left p-3.5 rounded-xl border text-sm flex items-center transition ${btnClass}">
+                            ${iconHtml}
+                            <span>${optText}</span>
+                        </button>
+                    `;
+                });
+
+                const feedbackHtml = answered
+                    ? `<div class="mt-4 p-4 rounded-xl border text-xs sm:text-sm leading-relaxed ${
+                          isCorrect
+                              ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200'
+                              : 'bg-rose-950/30 border-rose-500/40 text-rose-200'
+                      }">
+                          <strong class="block mb-1">${isCorrect ? '✓ Jawaban Benar!' : '✗ Jawaban Kurang Tepat'}</strong>
+                          ${item.explanation}
+                       </div>`
+                    : '';
+
+                card.innerHTML = `
+                    <h3 class="text-base sm:text-lg font-bold text-white mb-4">${item.q}</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${optionsHtml}
+                    </div>
+                    ${feedbackHtml}
+                `;
+
+                container.appendChild(card);
+            });
+
+            const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+            document.getElementById('quiz-score-display').textContent = `${score} / ${quizQuestions.length}`;
+        }
+
+        function answerQuiz(qIdx, optIdx) {
+            if (userAnswers[qIdx] !== null) return;
+            userAnswers[qIdx] = optIdx;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            renderQuiz();
+        }
+
+        /* =====================================================================
+           INISIALISASI SAAT HALAMAN DIMUAT
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            selectTuple('V');
+            changeCfgPreset();
+            initPdaSimulation();
+            renderQuiz();
+        });
+    </script>
+
+</body></html>
